@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Origin Stories</title>
+    <script src="p5.min.js"> </script>
+      <link rel="stylesheet" href="style.css">
+ <script src="p5.min.js"></script>
+  </head>
+
+   <body>
+  <a href="p5-projects.html">Back to projects</a>
+  <h1>Origin Stories</h1>
+  <main></main> 
+  <script>
+    //documentation:
+// link https://docs.google.com/document/d/135KKjG41ae-m6frjDLfABqN5YYgIsUDDeFEnGBpnTq4/edit?usp=sharing
+
+/////////////////// GLOBALS ///////////////////
+
+// SCENES
+let startScreen
+let endScreen
+let mirrorScreen
+
+// start at title screen
+let scene = "title"
+
+//ghost frames
+let ghostOne
+let ghostTwo
+let ghostGo
+let ghostGrabOne
+let ghostGrabTwo
+let ghostGrabGo
+
+//ghost info
+let facing = 1
+let holding = false
+let delivered = 0
+
+//world info
+let worldX = -700
+let worldY = -400
+let speed = 4
+let worldW = 2000
+let worldH = 1200
+
+//house info
+let houseX = []
+let houseY = []
+let circleX = []
+let circleY = []
+
+let purpleX = 950
+let purpleY = 550
+let purpleSize = 100
+
+//inside house info
+let roomX = 150
+let roomY = 200
+
+//sounds
+let door
+let glass
+let pickup
+
+/////////////////// ACTUAL STUFF ///////////////////
+
+async function setup() {
+	createCanvas(600, 400);
+
+	startScreen = new TextScreen("broken", 60, "play");
+
+	endScreen = new TextScreen("the end", 60, "play again");
+
+	mirrorScreen = new TextScreen(
+		// I dont know how to force a line break
+		"this mirror is broken... maybe i can find a way to fix it.",
+		20, "back");
+
+	ghostOne = await loadImage("pixil-frame-0.png");
+	ghostTwo = await loadImage("pixil-frame-1.png");
+	ghostGo = await loadImage("pixil-frame-2.png");
+	ghostGrabOne = await loadImage("pixil-frame-3.png");
+	ghostGrabTwo = await loadImage("pixil-frame-4.png");
+	ghostGrabGo = await loadImage("pixil-frame-5.png");
+	door = await loadSound("door-sound.mp3")
+	glass = await loadSound("put-glass.mp3")
+	pickup = await loadSound("pickup.mp3")
+
+	for (let i = 0; i < 5; i++) {
+		circleX.push(random(30, worldW - 30));
+		circleY.push(random(30, worldH - 30));
+	}
+}
+
+function draw() {
+	imageMode(CENTER);
+
+	if (scene === "title") {
+		startScreen.show();
+	} else if (scene === "door") {
+		// wait while door sound
+	} else if (scene === "world") {
+		drawWorldScene();
+	} else if (scene === "house") {
+		drawHouseScene();
+	} else if (scene === "end") {
+		endScreen.show();
+	} else if (scene === "mirror") {
+		mirrorScreen.show();
+	}
+}
+
+/////////////////// FUNCTIONS ///////////////////
+
+// MOUSE / BUTTON
+function mousePressed() {
+	userStartAudio()
+
+	if (scene === "title" && startScreen.button.clicked()) {
+		scene = "house";
+	}
+	if (scene === "end" && endScreen.button.clicked()) {
+		resetGame()
+	}
+
+	if (scene === "mirror" && mirrorScreen.button.clicked()) {
+		roomX = width - 100;
+		scene = "house";
+	}
+}
+
+// SCENE TRANSITIONS
+function changeScene(newScene) {
+	scene = "door"
+	door.play()
+
+	setTimeout(() => {
+		scene = newScene;
+	}, 800);
+}
+
+// MAIN WORLD
+function drawWorldScene() {
+	background(90, 100, 105);
+
+	let moving = false;
+
+	// world moves around the character
+	if (keyIsDown(LEFT_ARROW)) {
+		worldX = worldX + speed;
+		facing = -1;
+		moving = true;
+	}
+
+	if (keyIsDown(RIGHT_ARROW)) {
+		worldX = worldX - speed;
+		facing = 1;
+		moving = true;
+	}
+
+	if (keyIsDown(UP_ARROW)) {
+		worldY = worldY + speed;
+		moving = true;
+	}
+
+	if (keyIsDown(DOWN_ARROW)) {
+		worldY = worldY - speed;
+		moving = true;
+	}
+
+	// stop the world from sliding past its edges
+	worldX = constrain(worldX, width / 2 - worldW, width / 2);
+	worldY = constrain(worldY, height / 2 - worldH, height / 2);
+
+	push()
+	translate(worldX, worldY)
+	drawWorld()
+	pop()
+
+	drawGhost(300, 200, moving);
+
+	let ghostWorldX = 300 - worldX;
+	let ghostWorldY = 200 - worldY;
+
+	// did the ghost touch a glass shard?
+	if (holding === false) {
+		for (let i = 0; i < circleX.length; i++) {
+			if (touching(
+					ghostWorldX - 40,
+					ghostWorldY - 57,
+					80, 115,
+					circleX[i] - 15,
+					circleY[i] - 15,
+					30, 30
+				)) {
+				circleX.splice(i, 1);
+				circleY.splice(i, 1);
+				holding = true;
+				pickup.play()
+				break;
+			}
+		}
+	}
+
+	// did the ghost touch the purple house?
+	if (touching(
+			ghostWorldX - 40,
+			ghostWorldY - 57,
+			80, 115,
+			purpleX + 35, purpleY + 55, 30, 45
+		)) {
+		roomX = 150;
+		roomY = 200
+		changeScene("house");
+	}
+
+	drawScore();
+}
+
+function drawWorld() {
+	fill(97, 117, 107);
+	rect(0, 0, worldW, worldH);
+
+	//grid
+	stroke(157, 149, 163);
+	for (let x = 0; x <= worldW; x += 100) {
+		line(x, 0, x, worldH);
+	}
+	for (let y = 0; y <= worldH; y += 100) {
+		line(0, y, worldW, y);
+	}
+
+	// glass shards
+	for (let i = 0; i < circleX.length; i++) {
+		glassShard(circleX[i], circleY[i], circleX[i]);
+	}
+
+	// purple house
+	push();
+	noStroke();
+	fill(72, 55, 82);
+	rect(purpleX, purpleY, purpleSize, purpleSize);
+	noStroke();
+	fill(200, 120, 120);
+	rect(purpleX + 35, purpleY + 55, 30, 45);
+	pop();
+
+	// transparent box that holds the map
+	noFill();
+	rect(0, 0, worldW, worldH);
+}
+
+// HOUSE SCENE
+
+function drawHouseScene() {
+	background(60, 50, 70);
+
+	// ghost movement
+	let moving = false;
+
+	if (keyIsDown(LEFT_ARROW)) {
+		roomX = roomX - speed;
+		facing = -1;
+		moving = true;
+	}
+
+	if (keyIsDown(RIGHT_ARROW)) {
+		roomX = roomX + speed;
+		facing = 1;
+		moving = true;
+	}
+
+	if (keyIsDown(UP_ARROW)) {
+		roomY = roomY - speed;
+		moving = true;
+	}
+
+	if (keyIsDown(DOWN_ARROW)) {
+		roomY = roomY + speed;
+		moving = true;
+	}
+
+	roomX = constrain(roomX, 40, width - 40);
+	roomY = constrain(roomY, 57, height - 57);
+
+	// door
+	noStroke();
+	fill(200, 120, 120);
+	rect(0, 150, 30, 100);
+
+	// mirror
+	fill(255, 220, 50);
+	rect(width - 30, 150, 30, 100);
+
+	drawGhost(roomX, roomY, moving);
+	drawScore();
+
+	// did the ghost touch the mirror?
+	if (touching(
+			roomX - 40,
+			roomY - 57, 80, 115,
+			width - 30,
+			150, 30, 100
+		)) {
+
+		if (holding) {
+			// deliver the shard
+			holding = false;
+			delivered = delivered + 1;
+			glass.play()
+
+			// move ghost away from mirror
+			roomX = width - 100;
+
+		} else {
+			// explanation
+			scene = "mirror";
+			return;
+		}
+	}
+
+	// check if all five shards have been delivered
+	if (delivered >= 5) {
+		scene = "end";
+		return;
+	}
+
+	// did the ghost touch the exit?
+	if (touching(
+			roomX - 40,
+			roomY - 57,
+			80, 115, 0, 150, 30, 100
+		)) {
+		// put ghost below the purple house
+		worldX = 300 - (purpleX + purpleSize / 2);
+		worldY = 200 - (purpleY + purpleSize + 80);
+
+		changeScene("world");
+	}
+}
+
+// SHARED FUNCTIONS
+function drawGhost(x, y, moving) {
+	let current;
+	let pose = floor(frameCount / 30) % 2;
+
+	if (holding) {
+		if (moving) {
+			current = ghostGrabGo;
+		} else if (pose === 0) {
+			current = ghostGrabOne;
+		} else {
+			current = ghostGrabTwo;
+		}
+	} else {
+		if (moving) {
+			current = ghostGo;
+		} else if (pose === 0) {
+			current = ghostOne;
+		} else {
+			current = ghostTwo;
+		}
+	}
+
+	push();
+	translate(x, y);
+	scale(facing, 1);
+	image(current, 0, 0, 80, 115);
+	pop();
+}
+
+// true if two rects overlap
+function touching(x1, y1, w1, h1, x2, y2, w2, h2) {
+	return (
+		x1 + w1 > x2 &&
+		x1 < x2 + w2 &&
+		y1 + h1 > y2 &&
+		y1 < y2 + h2
+	);
+}
+
+function glassShard(x, y, offset) {
+	let bob = sin(frameCount * 0.05 + offset) * 5;
+
+	push();
+	noStroke();
+	fill(200);
+	circle(x, y + bob, 30);
+	pop();
+}
+
+function drawScore() {
+	push();
+	fill(255);
+	noStroke();
+	textSize(16);
+	textAlign(LEFT, BASELINE);
+	text(delivered + "/5", 10, 24);
+	pop();
+}
+
+function resetGame() {
+	worldX = -700
+	worldY = -400
+
+	roomX = 150
+	roomY = 200
+
+	facing = 1
+
+	holding = false
+	delivered = 0
+
+	circleX = []
+	circleY = []
+
+	for (let i = 0; i < 5; i++) {
+		circleX.push(random(30, worldW - 30));
+		circleY.push(random(30, worldH - 30));
+	}
+
+	scene = "house"
+}
+
+/////////////////// CLASSES ///////////////////
+
+// BUTTON
+class Button {
+	constructor(label, x, y, w, h) {
+		this.label = label;
+		this.x = x;
+		this.y = y;
+		this.w = w;
+		this.h = h;
+	}
+
+	show() {
+		push()
+		rectMode(CENTER);
+		fill(220);
+		stroke(72, 55, 82);
+		strokeWeight(2);
+		rect(this.x, this.y, this.w, this.h);
+		pop()
+		fill(72, 55, 82);
+		textAlign(CENTER, CENTER);
+		textSize(18);
+		text(this.label, this.x, this.y);
+
+		rectMode(CORNER);
+	}
+
+	clicked() {
+		return (
+			mouseX >= this.x - this.w / 2 &&
+			mouseX <= this.x + this.w / 2 &&
+			mouseY >= this.y - this.h / 2 &&
+			mouseY <= this.y + this.h / 2
+		);
+	}
+}
+
+// TITLE SCREEN
+class TextScreen {
+	constructor(message, fontSize, buttonText, textY) {
+		this.message = message;
+		this.fontSize = fontSize;
+		this.textY = textY;
+
+		this.button = new Button(
+			buttonText,
+			width / 2,
+			270,
+			120,
+			45
+		);
+	}
+
+    show() {
+        background(63, 94, 68);
+
+        fill(140, 225, 87);
+        noStroke();
+
+        textAlign(CENTER, CENTER);
+        textSize(this.fontSize);
+
+        text(
+            this.message,
+            width / 2 - 220,
+            160 - 60,
+            440,
+            120
+        );
+
+        this.button.show();
+    }
+}
+  </script>
+</body>
+</html>

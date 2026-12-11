@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experimental Clock</title>
+    <script src="p5.min.js"> </script>
+      <link rel="stylesheet" href="style.css">
+ <script src="p5.min.js"></script>
+  </head>
+
+   <body>
+  <a href="p5-projects.html">Back to projects</a>
+  <h1>Experimental Clock</h1>
+  <main></main> 
+  <script>
+//DOCUMENTATION
+//https://docs.google.com/document/d/1QDANRwO7Ru97k2-c8hd_A4hPjNGf-0S-Zga0LfOH7Qk/edit?tab=t.0
+
+let weatherData;
+let cloudCover
+let clouds = []
+
+async function setup() {
+	createCanvas(600, 600);
+
+	//// link to weather ////
+let url = "https://api.open-meteo.com/v1/forecast?latitude=40.78&longitude=-73.97&hourly=cloud_cover&timezone=America%2FNew_York&forecast_days=1";
+weatherData = await loadJSON(url)
+
+//// hourly cloud info ////
+cloudCover = weatherData.hourly.cloud_cover[hour()]
+	let numCircles = cloudCover * 4;
+	for (let i = 0; i < numCircles; i++) {
+		clouds.push({ x: random(width), y: random(height) })
+}}
+
+function draw() {
+background("lightslategrey");
+
+	//// font ////
+	push()
+	textSize(250)
+	fill("PapayaWhip")
+	textAlign(CENTER);
+	textFont("Georgia");
+	text(cloudCover, 280, 400);
+	pop()
+
+	//// clouds ////
+	push();
+	strokeWeight(2)
+	stroke(100, 149, 237, 60)
+	fill(253, 245, 230, 40);
+	for (let i = 0; i < clouds.length; i++) {
+		circle(clouds[i].x, clouds[i].y, 90)
+			clouds[i].x += 0.5;
+	if (clouds[i].x > width + 45) {
+		clouds[i].x = -45;
+}}
+pop()
+}
+  </script>
+</body>
+</html>

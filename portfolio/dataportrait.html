@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Portrait</title>
+    <script src="p5.min.js"> </script>
+      <link rel="stylesheet" href="style.css">
+<script src="p5.min.js"></script>
+  </head>
+
+   <body>
+  <a href="p5-projects.html">Back to projects</a>
+  <h1>Data Portrait</h1>
+  <main></main> 
+  <script>
+//https://docs.google.com/document/d/1-oqd-Ulo8XM8ZGEDrW74DcBAc2dn74P3HxAOSxpu2_Y/edit?usp=sharing
+
+let heartbeats = [
+  // Sunday
+  100, 95, 93, 84, 73, 65, 61, 59, 63, 68, 71, 80, 84, 86, 83, 88, 88, 86, 93, 85, 89, 0, 97, 107,
+  // Monday
+  100, 96, 101, 94, 82, 71, 66, 64, 69, 74, 78, 74, 76, 83, 82, 81, 88, 80, 83, 84, 89, 0, 90, 98,
+  // Tuesday
+  98, 96, 92, 89, 76, 66, 62, 64, 68, 72, 75, 77, 83, 88, 90, 79, 93, 87, 91, 83, 88, 0, 94, 96,
+  // Wednesday
+  95, 98, 93, 94, 80, 70, 65, 63, 67, 73, 76, 71, 73, 75, 83, 82, 83, 80, 83, 79, 81, 0, 84, 94,
+  // Thursday
+  95, 89, 92, 86, 74, 64, 60, 62, 66, 70, 72, 72, 71, 80, 86, 80, 82, 79, 83, 84, 85, 0, 88, 96,
+  // Friday
+  93, 91, 86, 82, 72, 63, 61, 60, 65, 69, 74, 73, 75, 80, 88, 83, 86, 77, 86, 84, 85, 0, 91, 103,
+  // Saturday
+  104, 96, 89, 90, 78, 69, 64, 62, 67, 72, 75, 67, 79, 82, 80, 78, 82, 82, 85, 79, 78, 0, 90, 106
+];
+
+let days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"]
+
+
+function setup() {
+	createCanvas(600, 600);
+}
+
+function draw() {
+	background(54, 39, 45);
+
+	let dayNumber = new Date().getDay()
+	let bpm = heartbeats[dayNumber * 24 + hour()]
+	let beatsPerSecond = bpm / 60
+
+	let pulse = sin(millis() / 1000 * TWO_PI * beatsPerSecond)
+	let diameter = 250 + pulse * 10
+
+	let glowPulse = sin(millis() / 1000 * TWO_PI * beatsPerSecond )
+	let glowDiameter = 250 + glowPulse * 4
+
+	//glow
+	push()
+	noStroke()
+
+	let bright = color(230, 172, 175)
+	let middle = color(54, 39, 45)
+	let dark = color(0)
+
+	fill(dark)
+	circle(300, 300, 850)
+	
+	fill(lerpColor(dark, middle, 0.5))
+	circle(300, 300, glowDiameter + 400)
+
+	fill(middle)
+	circle(300, 300, glowDiameter + 280)
+
+	fill(lerpColor(middle, bright, 0.3))
+	circle(300, 300, glowDiameter + 190)
+
+	fill(bright)
+	circle(300, 300, glowDiameter + 50)
+
+	pop()
+	
+	//heart
+	push()
+	strokeWeight(10)
+	stroke(145, 35, 35)
+	fill(189, 62, 34)
+	circle(300, 300, diameter);
+	pop()
+
+	//text
+	push()
+	fill(255)
+	textAlign(CENTER)
+	textSize(24)
+	
+	text(days[dayNumber], 300, 60)
+	text(hour() + ":" + minute() + ":" + second(), 300, 90)
+	text(bpm + " BPM", 300, 550)
+	pop()
+
+}
+  </script>
+</body>
+</html>

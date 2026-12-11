@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Locating Place</title>
+    <script src="p5.min.js"> </script>
+      <link rel="stylesheet" href="style.css">
+<script src="p5.min.js"></script>
+  </head>
+
+   <body>
+  <a href="p5-projects.html">Back to projects</a>
+  <h1>Locating Place</h1>
+  <main></main> 
+  <script>
+function setup() {
+	createCanvas(400, 400);
+	background("cadetblue");
+strokeWeight(0);
+//ocean
+	push()
+		fill(245, 255, 250, 30);
+		circle(200, 200, 480);
+		circle(200, 200, 450);
+		circle(200, 200, 420);
+		circle(200, 200, 390);
+		circle(200, 200, 360);
+	pop()
+
+//island
+	push()
+		fill("navajowhite");
+		circle(200, 200, 320);
+	fill("green");
+
+		circle(200, 200, 290);
+	pop()
+	
+//trees
+push()
+	blendMode(OVERLAY)
+	translate(200, 200)
+	
+	fill("darkgreen");
+		circle(0, 0, 40);
+		circle(0, 100, 40);
+		circle(70, 10, 40);
+		circle(60, 100, 40);
+		circle(120, 30, 40);
+		circle(30, 50, 40);
+
+		circle(0, -100, 40);
+		circle(70, -10, 40);
+		circle(60, -100, 40);
+		circle(100, -30, 40);
+		circle(30, -50, 40);
+
+		circle(-10, 120, 40);
+		circle(-70, 10, 40);
+		circle(-60, 100, 40);
+		circle(-100, 30, 40);
+		circle(-30, 50, 40);
+
+		circle(-10, -120, 40);
+		circle(-70, -10, 40);
+		circle(-60, -100, 40);
+		circle(-120, -30, 40);
+		circle(-30, -50, 40);
+
+pop()
+	
+//architecture
+	push()
+	strokeWeight(6)
+	stroke("grey")
+	fill("dimgray");
+	triangle(100, 145, 128, 90, 155, 145);
+	triangle(200, 245, 228, 190, 255, 245);
+
+
+	rect(210, 150, 110, 30);
+	rect(70, 160, 110, 30);
+	rect(140, 280, 130, 30);
+
+	//squares
+	rect(80, 210, 50);
+	rect(270, 200, 50);
+	push()
+	//piramid?
+
+	
+	rect(190, 70, 50);
+	strokeWeight(3)
+	stroke('blue');
+	translate(190, 70);
+	line(0,0,50,50)
+
+	line(0,50,50,0)
+	
+	pop()
+	
+	pop()
+
+
+	
+}
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face Generator</title>
+    <script src="p5.min.js"> </script>
+      <link rel="stylesheet" href="style.css">
+<script src="p5.min.js"></script>
+  </head>
+
+   <body>
+  <a href="p5-projects.html">Back to projects</a>
+  <h1>OFace Generator</h1>
+  <main></main> 
+  <script>
+//LINK TO DOCUMENTATION
+// https://docs.google.com/document/d/10gmPpg07j-v3SZZ5L0tGtXkbmDRJeiYF-tNBKKnrYnY/edit?usp=sharing
+
+
+//mouse fixed to canvas
+	let clampedX
+	
+	//skin
+	let responsiveRed
+	let responsiveBlue
+	
+	//teeth
+	let responsivePoint = 220
+	
+	//brows
+	let responsiveRotationL
+	let responsiveRotationR
+	let angleRotate = 0.0;
+	let leftAngle
+	
+	//eyes
+	let responsiveDia
+	
+	//random
+	let fillBlue
+
+//ok lets go
+function setup() {
+	createCanvas(400, 400);
+	fillBlue = random(0, 255)
+	background(203, 212, fillBlue);
+}
+
+function draw() {
+	let clampedX = constrain(mouseX, 0, 400);
+
+//circle
+	push()
+	responsiveRed = map(clampedX, 0, width, 0, 255)
+	responsiveBlue = map(clampedX, 0, width, 255, 0)
+
+	fill(responsiveRed, 0, responsiveBlue)
+	strokeWeight(9)
+	circle(200, 210, 300);
+	pop()
+
+//black eye
+	push()
+	translate(200, 200)
+	fill("black")
+	strokeWeight(0)
+	circle(-50, -20, 50)
+	circle(50, -20, 50)
+	pop()
+
+//eye highlight
+	push()
+	translate(200, 200)
+	fill(220)
+	strokeWeight(0)
+	responsiveDia = map(clampedX, 0, 400, 35, 20)
+	circle(-50, -20, responsiveDia)
+	circle(50, -20, responsiveDia)
+	pop()
+
+//teeth
+	push()
+	fill(220)
+	strokeWeight(6)
+	responsivePoint = map(clampedX, 0, 400, 300, 240);
+
+	triangle(100, 270, 140, 270, 120, responsivePoint);
+	triangle(140, 270, 180, 270, 160, responsivePoint);
+	triangle(180, 270, 220, 270, 200, responsivePoint);
+	triangle(220, 270, 260, 270, 240, responsivePoint);
+	triangle(260, 270, 300, 270, 280, responsivePoint);
+	pop()
+
+//brow LEFT
+	push()
+	fill("black")
+	textAlign(CENTER, CENTER)
+	textSize(100)
+
+	let angleSadLeft = radians(45);
+	let angleAngryLeft = radians(120)
+	responsiveRotationL = map(clampedX, 0, 400, angleSadLeft, angleAngryLeft)
+
+	translate(140, 150)
+	rotate(responsiveRotationL);
+	text(')', 0, 0);
+	pop()
+
+//brow RIGHT
+	push()
+	fill("black")
+	textAlign(CENTER, CENTER)
+	textSize(100)
+
+	//let angle2 = radians(-45);
+
+	translate(260, 150)
+	rotate(-responsiveRotationL)
+	text('(', 0, 0);
+	pop()
+}
+
+//hair
+function mousePressed() {
+	translate(200, 200)
+	strokeWeight(9)
+	line(0, -180)
+	line(50, -170)
+	line(-50, -170)
+	line(100, -145)
+	line(-100, -145)
+}
+  </script>
+</body>
+</html>
